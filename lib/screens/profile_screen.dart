@@ -48,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
           // =========================
           // HEADER REUTILIZABLE
           // =========================
-          const CleverFitHeader(showBack: true),
+           CleverFitHeader(showBack: true),
 
           // =========================
           // CONTENIDO

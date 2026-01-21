@@ -6,11 +6,25 @@ import 'profile_screen.dart';
 import 'personalized_diet_screen.dart';
 import 'my_workouts_screen.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key}); // ✅ CONST RESTAURADO
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
   static const Color cleverBlue = Color(0xFF1E5AA8);
   static const Color fitGreen = Color(0xFF7BC043);
+ @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _showLogo = false;
+  @override
+void initState() {
+  super.initState();
+
+  Future.delayed(const Duration(milliseconds: 150), () {
+    setState(() => _showLogo = true);
+  });
+}
 
   Future<void> _logout(BuildContext context) async {
     await FirebaseAuth.instance.signOut();
@@ -27,123 +41,161 @@ class HomeScreen extends StatelessWidget {
           final isDesktop = constraints.maxWidth >= 900;
 
           return Container(
+            width: double.infinity,
+            height: double.infinity,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFFE5E5E5),
-                  Color(0xFFF2F2F2),
                   Colors.white,
+                  Colors.white,
+                  Color(0xFF1E5AA8),
+                  Color(0xFF7BC043),
                 ],
+                stops: [0.0, 0.10, 0.7, 1.0],
               ),
             ),
             child: Row(
               children: [
+                // IMAGEN LATERAL (DESKTOP)
                 if (isDesktop)
                   Expanded(
                     flex: 6,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 40),
-                      child: Image.asset(
-                        'assets/images/login_female.png',
-                        fit: BoxFit.fitHeight,
-                        height: MediaQuery.of(context).size.height,
-                      ),
+                      child: AnimatedSlide(
+  offset: _showLogo ? Offset.zero : const Offset(0, -0.25),
+  duration: const Duration(milliseconds: 700),
+  curve: Curves.easeOut,
+  child: AnimatedOpacity(
+    opacity: _showLogo ? 1 : 0,
+    duration: const Duration(milliseconds: 700),
+    child: Image.asset(
+      'assets/images/logo.png',
+      height: MediaQuery.of(context).size.height * 0.35,
+    ),
+  ),
+),
                     ),
                   ),
 
+                // CONTENIDO PRINCIPAL
                 Expanded(
                   flex: 5,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                      child: SizedBox(
+                        height: MediaQuery.of(context).size.height,
+                        child: Stack(
                           children: [
-                            Image.asset(
-                              'assets/images/logo.png',
-                              height: isDesktop ? 200 : 140,
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            Text(
-                              'Bienvenido 👋',
-                              style: GoogleFonts.poppins(
-                                fontSize: isDesktop ? 32 : 26,
-                                fontWeight: FontWeight.w800,
-                                color: cleverBlue,
+                            // LOGO
+                            Positioned(
+                              top: 80,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: Image.asset(
+                                  'assets/images/logo.png',
+                                  height: MediaQuery.of(context).size.height * 0.35,
+                                ),
                               ),
                             ),
 
-                            const SizedBox(height: 8),
-
-                            Text(
-                              user?.email ?? '',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
-                            ),
-
-                            const SizedBox(height: 32),
-
-                            _HomeLink(
-                              text: 'Mi perfil',
-                              icon: Icons.person,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const ProfileScreen(),
+                            // CONTENIDO
+                            Positioned(
+                              top: 350,
+                              left: 24,
+                              right: 24,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Bienvenido 👋',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: isDesktop ? 35 : 28,
+                                      fontWeight: FontWeight.w800,
+                                      color: HomeScreen.cleverBlue,
+                                    ),
                                   ),
-                                );
-                              },
-                            ),
 
-                            const SizedBox(height: 16),
+                                  const SizedBox(height: 30),
 
-                            _HomeLink(
-                              text: 'Mi dieta personalizada',
-                              icon: Icons.restaurant,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const PersonalizedDietScreen(),
+                                  Text(
+                                    user?.email ?? '',
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                );
-                              },
-                            ),
 
-                            const SizedBox(height: 16),
+                                  const SizedBox(height: 60),
 
-                            _HomeLink(
-                              text: 'Mis rutinas',
-                              icon: Icons.fitness_center,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const MyWorkoutsScreen(),
+                                  _HomeLink(
+                                    text: 'Mi perfil',
+                                    icon: Icons.person,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => const ProfileScreen(),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
-                            ),
 
-                            const SizedBox(height: 32),
+                                  const SizedBox(height: 16),
 
-                            TextButton.icon(
-                              onPressed: () => _logout(context),
-                              icon: const Icon(Icons.logout),
-                              label: const Text('Cerrar sesión'),
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.redAccent,
+                                  _HomeLink(
+                                    text: 'Mi dieta personalizada',
+                                    icon: Icons.restaurant,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const PersonalizedDietScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+
+                                  const SizedBox(height: 16),
+
+                                  _HomeLink(
+                                    text: 'Mis rutinas',
+                                    icon: Icons.fitness_center,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const MyWorkoutsScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+
+                                  const SizedBox(height: 36),
+
+                                  TextButton.icon(
+                                    onPressed: () => _logout(context),
+                                    icon: const Icon(
+                                      Icons.logout,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
+                                    label: Text(
+                                      'Cerrar sesión',
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -161,6 +213,9 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+// ======================================================
+// BOTÓN HOME (ÚNICO)
+// ======================================================
 class _HomeLink extends StatelessWidget {
   final String text;
   final IconData icon;
@@ -201,6 +256,7 @@ class _HomeLink extends StatelessWidget {
                 style: GoogleFonts.montserrat(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
+                  color: HomeScreen.cleverBlue,
                 ),
               ),
             ),

@@ -9,7 +9,7 @@ import '../screens/my_workouts_screen.dart';
 class CleverFitHeader extends StatelessWidget {
   final bool showBack;
 
-  const CleverFitHeader({super.key, this.showBack = false});
+  CleverFitHeader({Key? key, this.showBack = false}) : super(key: key);
 
   static const Color cleverBlue = Color(0xFF1E5AA8);
 
@@ -48,7 +48,7 @@ class CleverFitHeader extends StatelessWidget {
                   case 0:
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) =>  HomeScreen()),
+                      MaterialPageRoute(builder: (_) => HomeScreen()),
                     );
                     break;
                   case 1:

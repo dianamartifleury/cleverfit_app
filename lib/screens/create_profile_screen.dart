@@ -99,7 +99,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
           ),
 
           // ✅ HEADER CORREGIDO (NO BLOQUEA TOQUES)
-         const Positioned(
+          Positioned(
   top: 0,
   left: 0,
   right: 0,
