@@ -3,6 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../mocks/mock_weekly_menu.dart';
 import '../theme/cleverfit_theme.dart';
 import '../widgets/cleverfit_header.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'my_menus_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class WeeklyMenuScreen extends StatefulWidget {
   const WeeklyMenuScreen({super.key});
@@ -16,13 +19,13 @@ class _WeeklyMenuScreenState extends State<WeeklyMenuScreen>
   late TabController _tabController;
 
   final List<String> _days = const [
-    'Lun',
-    'Mar',
-    'Mié',
-    'Jue',
-    'Vie',
-    'Sáb',
-    'Dom',
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+    'Domingo',
   ];
 
   final List<String> _dayKeys = const [
@@ -40,6 +43,37 @@ class _WeeklyMenuScreenState extends State<WeeklyMenuScreen>
     super.initState();
     _tabController = TabController(length: _days.length, vsync: this);
   }
+Future<void> _saveMenu() async {
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user == null) return;
+
+  await FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .collection('saved_menus')
+      .add({
+        'createdAt': Timestamp.now(),
+        'title': 'Menú equilibrado semanal',
+        'description': 'Alto en proteína y equilibrado en carbohidratos',
+        'icon': '🥗',
+        'menu': mockWeeklyMenu,
+      });
+
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('✅ Menú guardado')),
+  );
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const MyMenusScreen()),
+  );
+}
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -84,32 +118,50 @@ class _WeeklyMenuScreenState extends State<WeeklyMenuScreen>
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+
+Center(
+  child: ElevatedButton.icon(
+    icon: const Icon(Icons.bookmark_add),
+    label: const Text('Guardar menú'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: CleverFitTheme.cleverBlue,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30),
+      ),
+    ),
+    onPressed: _saveMenu,
+  ),
+),
+
+const SizedBox(height: 16),
 
                 const SizedBox(height: 12),
                 Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 35), // 👈 controla márgenes
+  padding: const EdgeInsets.symmetric(horizontal: 5), // 👈 controla márgenes
                 // ✅ TABBAR CORRECTO
                 child:SizedBox(
                   width: double.infinity,
                   height: 48, // ⬅️ altura correcta para TabBar
                   child: TabBar(
                     controller: _tabController,
-                    isScrollable: false,
+                    isScrollable: true,
 
                     labelColor: CleverFitTheme.cleverBlue,
                     unselectedLabelColor: Colors.white,
                     indicatorColor: Colors.white,
 
                     labelStyle: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                     unselectedLabelStyle: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                     ),
                   
                     labelPadding:
-                        const EdgeInsets.symmetric(horizontal: 6),
+                        const EdgeInsets.symmetric(horizontal: 10),
 
                     tabs: _days.map((d) => Tab(text: d)).toList(),
                   ),
@@ -275,4 +327,4 @@ class _WeeklyMenuScreenState extends State<WeeklyMenuScreen>
       ),
     );
   }
-}
+    }
